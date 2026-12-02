@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -uo pipefail
+umask 077
+
+root=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/..
+core=${TUNWISP_LIB:-}
+if [[ -z $core ]]; then
+    core=$(tunwisp frontend-library) || exit 1
+fi
+source "$core/frontend.sh" || exit 1
+source "$root/lib/walker.sh" || exit 1
+
+case ${1:-menu} in
+    menu)
+        diagnostic_action=sync-launchers
+        diagnostic_id=$(< /proc/sys/kernel/random/uuid)
+        sync_saved_launchers || desktop_failure sync-launchers 'Could not refresh saved app shortcuts.'
+        menu
+        ;;
+    waybar) waybar ;;
+    waybar-watch) watch_waybar ;;
+    *) printf 'Usage: tunwisp-walker [menu|waybar|waybar-watch]\n' >&2; exit 2 ;;
+esac

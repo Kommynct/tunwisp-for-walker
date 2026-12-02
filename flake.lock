@@ -1,0 +1,26 @@
+{
+  "nodes": {
+    "root": {
+      "inputs": {
+        "tunwisp": "tunwisp"
+      }
+    },
+    "tunwisp": {
+      "locked": {
+        "lastModified": 1796234341,
+        "narHash": "sha256-kWSdpzGqqSTLdsbTN2dH/oujRqAtRq/P8GxN2LnFYRM=",
+        "owner": "Kommynct",
+        "repo": "tunwisp",
+        "rev": "53c17b139004cc52f9b92b0d3c6024e66752a708",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Kommynct",
+        "repo": "tunwisp",
+        "type": "github"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}

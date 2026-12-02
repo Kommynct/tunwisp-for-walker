@@ -1,9 +1,9 @@
 {
   "custom/vpn": {
-    "exec": "walker-vpn waybar-watch",
+    "exec": "tunwisp-walker waybar-watch",
     "return-type": "json",
     "restart-interval": 2,
-    "on-click": "walker-vpn menu",
+    "on-click": "tunwisp-walker menu",
     "tooltip": true
   }
 }

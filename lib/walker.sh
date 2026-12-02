@@ -236,6 +236,6 @@ app_menu() {
     fi
     case $result in
         0|2) return 0 ;;
-        *) notify 'Could not update app routing. Run walker-vpn logs.'; return 1 ;;
+        *) notify 'Could not update app routing. Run tunwisp logs.'; return 1 ;;
     esac
 }
