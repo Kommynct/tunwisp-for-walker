@@ -62,7 +62,7 @@ choose_vpn_region() {
     local prompt=$1 current=${2:-} catalog pick id id_name i
     local -a labels=('Optimal · fastest reachable location') ids=(optimal)
     if [[ -n $current ]]; then
-        labels=('Follow the system VPN location' "${labels[@]}")
+        labels=('Follow the system VPN location · Optimal when disconnected' "${labels[@]}")
         ids=(host "${ids[@]}")
     fi
     if ! catalog=$(frontend_request locations 2>&1); then
