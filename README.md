@@ -10,6 +10,8 @@ A Walker menu and Waybar status widget for the [Tunwisp VPN service](https://git
 
 Existing `walker-vpn menu`, `walker-vpn waybar`, and `walker-vpn waybar-watch` commands still open this frontend. The legacy NixOS option `services.walker-vpn.walkerFrontend.enable` maps to `services.tunwisp.walker.enable`.
 
+**VPN settings… → VPN startup…** controls the host VPN on the next boot. Choose **Remember previous state**, **Start off** (the default), or **Start on**. VPN-only app routes still require a VPN in every mode.
+
 ## Diagnostics and development
 
 Run `tunwisp logs` or `tunwisp logs INCIDENT_ID` to diagnose a failure. The core owns the service, firewall and app policy implementation. This repository supplies the Walker prompts and Waybar presentation.

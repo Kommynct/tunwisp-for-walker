@@ -7,11 +7,11 @@
     },
     "tunwisp": {
       "locked": {
-        "lastModified": 1796921319,
-        "narHash": "sha256-3GZ+6gG7CJpW4CSRV00h8z12hKqr4tpa1fmlEtO9pfM=",
+        "lastModified": 1796923137,
+        "narHash": "sha256-zD4wpfkik6eAaRjgc9MRBmvP3IHcw7r4YOdT3gW0yTs=",
         "owner": "Kommynct",
         "repo": "tunwisp",
-        "rev": "7da9589ba7225c1c3c20e99949c6d5a1b7ba267a",
+        "rev": "b1ad5e77d9d10a85d77015e9a366e0a65f83d00d",
         "type": "github"
       },
       "original": {

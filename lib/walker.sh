@@ -123,17 +123,18 @@ menu() {
     [[ $pick =~ ^[0-9]{1,2}$ ]] && (( 10#$pick < ${#commands[@]} )) || return 1
     local action=${commands[10#$pick]}
     if [[ $action == settings ]]; then
-        labels=('Refresh locations')
-        commands=(refresh)
+        labels=('VPN startup…' 'Refresh locations')
+        commands=(startup refresh)
         if [[ $login == true ]]; then
             labels+=('Change VPN login…' 'Forget VPN login…')
             commands+=(login forget)
         fi
         pick=$(choose 'VPN settings' "${labels[@]}") || return 0
-        [[ $pick =~ ^[0-2]$ && -n ${commands[pick]:-} ]] || return 1
+        [[ $pick =~ ^[0-3]$ && -n ${commands[pick]:-} ]] || return 1
         action=${commands[pick]}
     fi
     case "$action" in
+        startup) startup_menu "$(jq -r '.startup // "off"' <<< "$status")" ;;
         setup) first_setup && select_region ;;
         login) first_setup ;;
         connect) select_region ;;
@@ -150,6 +151,18 @@ menu() {
             ;;
         *) perform "$action" ;;
     esac
+}
+
+startup_menu() {
+    local current=$1 pick i
+    local -a modes=(remember off on)
+    local -a labels=('Remember previous state' 'Start off' 'Start on')
+    for i in "${!modes[@]}"; do
+        if [[ ${modes[i]} == "$current" ]]; then labels[i]+=' · Current'; fi
+    done
+    pick=$(choose 'Host VPN startup · applies next boot' "${labels[@]}") || return 0
+    [[ $pick =~ ^[012]$ ]] || return 1
+    perform startup-set "${modes[pick]}"
 }
 
 choose_app_route() {
