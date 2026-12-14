@@ -12,6 +12,10 @@ Existing `walker-vpn menu`, `walker-vpn waybar`, and `walker-vpn waybar-watch` c
 
 **VPN settings… → VPN startup…** controls the host VPN on the next boot. Choose **Remember previous state**, **Start off** (the default), or **Start on**. VPN-only app routes still require a VPN in every mode.
 
+## Managed child apps
+
+The pinned Tunwisp core supports `services.tunwisp.managedNativeChildren`. After an administrator configures a native parent and child in NixOS, set each app’s route in Walker. Restart the parent to apply the mapping. See the core documentation for executable coverage and limitations.
+
 ## Diagnostics and development
 
 Run `tunwisp logs` or `tunwisp logs INCIDENT_ID` to diagnose a failure. The core owns the service, firewall and app policy implementation. This repository supplies the Walker prompts and Waybar presentation.
