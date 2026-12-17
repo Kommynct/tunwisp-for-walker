@@ -61,13 +61,16 @@ watch_waybar() {
 choose_vpn_region() {
     local prompt=$1 current=${2:-} catalog pick id id_name i
     local -a labels=('Optimal · fastest reachable location') ids=(optimal)
-    if [[ -n $current ]]; then
+    if [[ ${3:-} == service ]]; then
+        labels=('Any host VPN location · block while disconnected')
+        ids=(host)
+    elif [[ -n $current ]]; then
         labels=('Follow the system VPN location · Optimal when disconnected' "${labels[@]}")
         ids=(host "${ids[@]}")
     fi
     if ! catalog=$(frontend_request locations 2>&1); then
-        notify "$catalog"
-        return 1
+        if [[ ${3:-} == service ]]; then catalog='[]'
+        else notify "$catalog"; return 1; fi
     fi
     while IFS=$'\t' read -r id id_name; do
         ids+=("$id")
@@ -108,8 +111,8 @@ menu() {
         labels+=('Disconnect and restore regular internet')
         commands+=(disconnect)
     fi
-    labels+=('App routing…')
-    commands+=(apps)
+    labels+=('Routing…')
+    commands+=(routing)
     if [[ $kill == off ]]; then
         labels+=('Turn on kill switch')
         commands+=(kill-on)
@@ -138,7 +141,12 @@ menu() {
         setup) first_setup && select_region ;;
         login) first_setup ;;
         connect) select_region ;;
-        apps) app_menu ;;
+        routing)
+            pick=$(choose 'Routing' 'Applications' 'System services') || return 0
+            case $pick in
+                0) app_menu ;;
+                1) service_menu ;;
+            esac ;;
         kill-on)
             local confirm
             confirm=$(choose 'The kill switch can pause internet access' 'Cancel' 'Enable') || return 0
@@ -166,10 +174,10 @@ startup_menu() {
 }
 
 choose_app_route() {
-    local id=$1 name=$2 current=default pick i
+    local id=$1 name=$2 current=${3:-default} pick i
     local -a modes=(default vpn direct)
     local -a labels=('Follow system VPN' 'VPN only' 'Exclude from VPN · use regular internet')
-    if [[ -f $desktop_root/$id/mode ]]; then current=$(< "$desktop_root/$id/mode"); fi
+    if [[ $# == 2 && -f $desktop_root/$id/mode ]]; then current=$(< "$desktop_root/$id/mode"); fi
     for i in "${!modes[@]}"; do
         if [[ ${modes[i]} == "$current" ]]; then labels[i]+=' · Current'; fi
     done
@@ -251,4 +259,34 @@ app_menu() {
         0|2) return 0 ;;
         *) notify 'Could not update app routing. Run tunwisp logs.'; return 1 ;;
     esac
+}
+
+service_menu() {
+    local catalog pick unit mode region chosen label devices active waiting
+    local -a units=() modes=() regions=() labels=()
+    if ! catalog=$(frontend_request service-list 2>&1); then notify "$catalog"; return 1; fi
+    while IFS=$'\t' read -r unit mode region active waiting devices; do
+        [[ -n $unit ]] || continue
+        label=$unit
+        case $mode in
+            direct) label+=' · Excluded' ;;
+            vpn) label+=' · VPN only'
+                if [[ $region != host ]]; then label+=" · $region"; fi
+                if [[ $waiting == true ]]; then label+=' · Waiting for VPN'; fi ;;
+        esac
+        if [[ $active != true ]]; then label+=' · Stopped'; fi
+        if [[ -n $devices ]]; then label+=" · $devices and guests"; fi
+        units+=("$unit"); modes+=("$mode"); regions+=("$region"); labels+=("$label")
+    done < <(jq -r '.[] | [.unit,.mode,.region,.active,.waiting,(.bridges|join(", "))] | @tsv' <<< "$catalog")
+    if (( ! ${#units[@]} )); then notify 'No eligible services are running.'; return 0; fi
+    pick=$(choose 'System services · running and configured' "${labels[@]}") || return 0
+    [[ $pick =~ ^(0|[1-9][0-9]{0,4})$ ]] && (( pick < ${#units[@]} )) || return 1
+    unit=${units[pick]}
+    chosen=$(choose_app_route "$unit" "$unit" "${modes[pick]}") || return 0
+    region=host
+    if [[ $chosen == vpn ]]; then
+        region=$(choose_vpn_region "$unit · Allow only when the host VPN matches" "${regions[pick]}" service) || return 0
+    fi
+    if [[ $chosen == "${modes[pick]}" && $region == "${regions[pick]}" ]]; then return 0; fi
+    perform service-set "$unit" "$chosen" "$region"
 }
